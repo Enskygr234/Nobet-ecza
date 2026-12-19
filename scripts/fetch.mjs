@@ -49,12 +49,12 @@ export function merge(fresh, old, now) {
     .sort((a, b) => a.ilce.localeCompare(b.ilce, 'tr') || a.ad.localeCompare(b.ad, 'tr'));
 }
 
-async function get(il) {
+async function get(il, tries = 3) {
   for (let i = 0; ; i++) {
     try {
       const res = await fetch(API + (il ? '&il=' + il : ''), {
         headers: { Accept: 'application/json', 'User-Agent': 'nobet-ecza/2.0 (+https://github.com/Enskygr234/Nobet-ecza)' },
-        signal: AbortSignal.timeout(60000)
+        signal: AbortSignal.timeout(30000)
       });
       const text = await res.text();
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 150)}`);
@@ -62,8 +62,9 @@ async function get(il) {
       if (!Array.isArray(body.sonuc)) throw new Error('eczane listesi yok');
       return body;
     } catch (e) {
-      if (i >= 2) throw e;
-      await sleep(15000);
+      console.log(`${il || 'toplu'}: ${e.message} ${e.cause?.code || ''}`);
+      if (i >= tries - 1) throw e;
+      await sleep(20000);
     }
   }
 }
@@ -85,12 +86,16 @@ async function main() {
 
   await mkdir(path.join(root, 'data', 'il'), { recursive: true });
   const now = Date.now();
-  let ok = 0, toplam = 0; const bad = [];
+  let ok = 0, toplam = 0, down = 0; const bad = [];
   for (const il of iller) {
     const k = ascii(il.slug), file = path.join(root, 'data', 'il', il.slug + '.json');
     try {
       let rows = by.get(k);
-      if (!rows) { rows = (await get(k.toUpperCase())).sonuc; await sleep(1500); }
+      if (!rows) {
+        if (down >= 3) throw new Error('API cevap vermiyor'); // servis kapalıysa 81 kez deneyip yorma
+        try { rows = (await get(k.toUpperCase(), 1)).sonuc; down = 0; } catch (e) { down++; throw e; }
+        await sleep(1500);
+      }
       const fresh = rows.map(normalize);
       const old = await readFile(file, 'utf8').then((t) => JSON.parse(t).eczaneler, () => []);
       const eczaneler = merge(fresh, old, now);

@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: sayfa dosyaları önbellekten, nöbet listeleri önce internetten gelir.
 // Sayfa dosyalarını değiştirdiğinde VERSION değerini artır, uygulamalar yeni sürümü alsın.
-var VERSION = 'v5';
+var VERSION = 'v6';
 var SHELL = 'shell-' + VERSION;
 var DATA = 'data';
 var FILES = [
@@ -17,7 +17,7 @@ var FILES = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
