@@ -26,12 +26,13 @@ export function normalize(r) {
   if (ad && !/eczane/i.test(ascii(ad))) ad += ' ECZANESİ';
   let tel = clean(r.phone).replace(/\D/g, '');
   if (tel.length === 10) tel = '0' + tel;
+  if (tel.length < 7) tel = '';
   const bas = iso(r.workdate), bit = iso(r.shiftend);
   return {
     ad,
     ilce: title(clean(r.district).replace(/\s*\(.*\)$/, '')), // "ADALAR (TİLLO)" → "Adalar"
     adres: clean(r.address), telefon: tel, lat, lng,
-    tarif: bas && bit ? `Nöbet saati: ${bas.slice(11, 16)} - ${bit.slice(11, 16)}` : '',
+    tarif: bas && bit ? `Nöbet saati: ${bas.slice(11, 16)} - ${bit.slice(11, 16)}${bit.slice(0, 10) > bas.slice(0, 10) ? ' (ertesi gün)' : ''}` : '',
     bas, bit, gun: clean(r.snapshot_date)
   };
 }
