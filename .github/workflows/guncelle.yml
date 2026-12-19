@@ -2,8 +2,7 @@ name: Nöbet listesini güncelle
 
 on:
   schedule:
-    - cron: "47 5 * * *"    # 08:47 (Türkiye saati)
-    - cron: "47 14 * * *"   # 17:47 (Türkiye saati)
+    - cron: "23 */3 * * *"   # 3 saatte bir (GitHub yoğunken geciktirebilir)
   workflow_dispatch:
     inputs:
       test_il:
@@ -33,14 +32,10 @@ jobs:
       - name: Test (tek il, dosya yazmaz)
         if: ${{ github.event.inputs.test_il != '' && github.event.inputs.test_il != null }}
         run: node scripts/fetch.mjs --test "${{ github.event.inputs.test_il }}"
-        env:
-          NOBETECZA_KEY: ${{ secrets.NOBETECZA_KEY }}
 
       - name: 81 ili çek
         if: ${{ github.event.inputs.test_il == '' || github.event.inputs.test_il == null }}
         run: node scripts/fetch.mjs
-        env:
-          NOBETECZA_KEY: ${{ secrets.NOBETECZA_KEY }}
 
       - name: Değişiklik varsa kaydet
         if: ${{ github.event.inputs.test_il == '' || github.event.inputs.test_il == null }}

@@ -110,6 +110,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ph-district { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--red-text); }
 .ph-addr { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .ph-note { margin: 0; color: var(--ink-2); font-size: 15px; }
+.ph-note.later { color: var(--ink); font-weight: 600; }
 .ph-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 
 .empty { margin-top: 6px; padding: 26px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); }

@@ -51,13 +51,23 @@
     list.textContent = '';
     if (!state.data) return;
 
-    var items = state.data.eczaneler.filter(function (e) { return !state.ilce || e.ilce === state.ilce; });
+    // Nöbeti biten eczane gösterilmez
+    var now = Date.now();
+    var live = state.data.eczaneler.filter(function (e) { return !e.bit || Date.parse(e.bit) > now; });
+    if (!live.length && state.data.eczaneler.length) {
+      setStatus('');
+      official('Yeni nöbet listesi daha gelmedi', 'Elimizdeki nöbetler bitti. Şu an nöbetçi olanları e-Devlet\'ten görebilirsin. Acil durumda 112\'yi ara.');
+      return;
+    }
+    var items = live.filter(function (e) { return !state.ilce || e.ilce === state.ilce; });
+    var later = function (e) { return e.bas && Date.parse(e.bas) > now; };
+    items.sort(function (a, b) { return later(a) - later(b); });
 
     if (state.pos) {
       items = items.map(function (e) {
         var d = (e.lat != null && e.lng != null) ? km(state.pos, e) : Infinity;
         return Object.assign({}, e, { _d: d });
-      }).sort(function (a, b) { return a._d - b._d; });
+      }).sort(function (a, b) { return later(a) - later(b) || a._d - b._d; });
     }
 
     var frag = document.createDocumentFragment();
@@ -68,7 +78,8 @@
       n.querySelector('.ph-addr').textContent = e.adres || 'Adres bilgisi yok';
       if (e.tarif) {
         var note = n.querySelector('.ph-note');
-        note.textContent = e.tarif;
+        note.textContent = later(e) ? 'Nöbeti daha başlamadı. ' + e.tarif : e.tarif;
+        note.classList.toggle('later', !!later(e));
         note.hidden = false;
       }
       if (state.pos && isFinite(e._d)) {
@@ -228,6 +239,12 @@
   function onlineNote() {
     if (!navigator.onLine && state.data) setStatus('İnternet yok. Son kaydedilen liste gösteriliyor, nöbet değişmiş olabilir.', true);
   }
+  // Sayfa uzun süre açık kaldıysa geri dönünce listeyi yenile
+  var seenAt = Date.now();
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { seenAt = Date.now(); return; }
+    if (state.il && navigator.onLine && Date.now() - seenAt > 600000) loadIl(state.il);
+  });
   window.addEventListener('offline', onlineNote);
   window.addEventListener('online', function () { if (state.il) loadIl(state.il); });
 
