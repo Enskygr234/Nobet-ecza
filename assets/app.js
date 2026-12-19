@@ -118,11 +118,35 @@
     state.ilce = '';
   }
 
+  // Nobet her gun degisir: eski listeyi gostermek insani kapali eczaneye yollar
+  var MAX_AGE = 30 * 3600 * 1000;
+  function official(title, text) {
+    $('list').textContent = '';
+    $('emptyTitle').textContent = title;
+    $('emptyText').textContent = text;
+    $('resmi').hidden = false;
+    $('empty').hidden = false;
+    $('ilce').textContent = '';
+    $('ilce').appendChild(new Option('Tüm ilçeler', ''));
+  }
+
   function show(d) {
+    $('resmi').hidden = true;
+    var age = Date.now() - Date.parse(d.updatedAt || '');
+    if (!d.sample && !(age < MAX_AGE)) {
+      state.data = null;
+      $('sample').hidden = true;
+      setStatus('');
+      official('Güncel nöbet listemiz şu an yok',
+        (d.updatedAt ? 'Elimizdeki son liste ' + new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long' }).format(new Date(d.updatedAt)) + ' tarihli. ' : '') +
+        'Seni yanlış yere yollamamak için göstermiyoruz. Bugünün nöbetçilerini e-Devlet\'ten görebilirsin. Acil durumda 112\'yi ara.');
+      return false;
+    }
     state.data = { il: d.il, updatedAt: d.updatedAt, eczaneler: d.eczaneler || [] };
     $('sample').hidden = !d.sample;
     fillIlce();
     render();
+    return true;
   }
 
   function loadIl(slug) {
@@ -148,14 +172,15 @@
         var cached = null;
         try { cached = JSON.parse(store('liste-' + slug) || 'null'); } catch (x) { cached = null; }
         if (cached && e.message !== 'none') {
-          show(cached);
-          setStatus('İnternet yok. Son kaydedilen liste gösteriliyor, nöbet değişmiş olabilir.', true);
+          if (show(cached)) setStatus('İnternet yok. Son kaydedilen liste gösteriliyor, nöbet değişmiş olabilir.', true);
           return;
         }
         $('sample').hidden = true;
         $('ilce').textContent = '';
         $('ilce').appendChild(new Option('Tüm ilçeler', ''));
-        setStatus(e.message === 'none' ? 'Bu il için henüz nöbet listesi yok. İlk güncellemeden sonra burada görünecek.' : 'Liste yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.', true);
+        setStatus('');
+        if (e.message === 'none') official('Bu ilin listesi bizde yok', 'Bugünün nöbetçilerini e-Devlet\'ten görebilirsin. Acil durumda 112\'yi ara.');
+        else setStatus('Liste yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.', true);
       });
   }
 

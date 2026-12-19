@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: sayfa dosyaları önbellekten, nöbet listeleri önce internetten gelir.
 // Sayfa dosyalarını değiştirdiğinde VERSION değerini artır, uygulamalar yeni sürümü alsın.
-var VERSION = 'v3';
+var VERSION = 'v4';
 var SHELL = 'shell-' + VERSION;
 var DATA = 'data';
 var FILES = [
@@ -8,6 +8,8 @@ var FILES = [
   'index.html',
   'assets/style.css',
   'assets/app.js',
+  'assets/fonts/space-grotesk-latin-wght-normal.woff2',
+  'assets/fonts/space-grotesk-latin-ext-wght-normal.woff2',
   'data/iller.json',
   'manifest.webmanifest',
   'icons/icon-192.png',

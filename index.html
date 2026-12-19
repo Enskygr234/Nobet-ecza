@@ -6,18 +6,15 @@
 <title>Nöbetçi Eczane Bul</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Türkiye'nin 81 ilinde bugünün nöbetçi eczaneleri: adres, telefon ve yol tarifi.">
-<meta name="theme-color" content="#B3122B">
+<meta name="theme-color" content="#F1F6F8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nöbetçi">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700;100..125,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 <header class="masthead">
@@ -60,6 +57,7 @@
   <div class="empty" id="empty" hidden>
     <h2 id="emptyTitle">Bu ilçe için kayıt yok</h2>
     <p id="emptyText">Tüm ilçeleri seçip yakındaki eczanelere bakabilirsin.</p>
+    <a class="btn" id="resmi" href="https://www.turkiye.gov.tr/saglik-titck-nobetci-eczane-sorgulama" target="_blank" rel="noopener" hidden>e-Devlet'te nöbetçi eczaneye bak</a>
   </div>
 
   <section class="apk" aria-label="Android uygulaması">
@@ -78,13 +76,13 @@
     <ul>
       <li>Nöbet değişim saatleri ile bölgeye göre değişir. Gitmeden önce eczaneyi aramak en garantisi.</li>
       <li>Acil bir durumda <strong>112</strong>'yi ara.</li>
-      <li>Liste her gün otomatik güncellenir. Son güncelleme saati listenin üstünde yazar.</li>
+      <li>Son güncelleme saati listenin üstünde yazar. Liste eskiyse göstermeyiz, seni <a href="https://www.turkiye.gov.tr/saglik-titck-nobetci-eczane-sorgulama" target="_blank" rel="noopener">e-Devlet'teki resmi sorgulamaya</a> yönlendiririz.</li>
     </ul>
   </aside>
 </main>
 
 <footer class="footer">
-  <div class="wrap">Nöbet verileri NöbetEcza API'sinden alınır ve gecikmeli olabilir.</div>
+  <div class="wrap">Nöbet verileri NöbetEcza API'sinden alınır ve gecikmeli olabilir. · <a href="https://enskygr234.github.io/">Winter Developer</a></div>
 </footer>
 
 <template id="tpl">
@@ -109,6 +107,6 @@
   </article>
 </template>
 
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=4"></script>
 </body>
 </html>
